@@ -1,0 +1,18 @@
+#pragma once
+
+//#include <DirectXColors.h>
+#include "GLib.h"
+
+namespace WhattaEngine
+{
+	class Renderer
+	{
+	public:
+		void* LoadFile(const char* i_pFilename, size_t& o_sizeFile);
+		void BeginRendering();
+		void EndRendering();
+		GLib::Sprite* CreateSprite(const char* i_pFilename);
+		void RenderSprite(const GLib::Sprite& i_sprite, const GLib::Point2D& i_location, 
+			const float i_depth, const float i_zRotRotation);
+	};
+}
