@@ -1,0 +1,6 @@
+{
+    "startPosition" : [180.0, -100.0],
+    "render_data" : {
+        "sprite" : "..\\data\\BadGuy.dds"
+    }
+}
