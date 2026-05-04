@@ -1,0 +1,12 @@
+{
+    "startPosition" : [-380.0, -100.0],
+    "collision_data": {
+        "mass" : 1.0,
+        "drag" : 1.0
+    },
+    "render_data" : {
+        "sprite" : "..\\data\\GoodGuy.dds",
+        "height" : 164.0,
+        "width"  : 88.0
+    }
+}
