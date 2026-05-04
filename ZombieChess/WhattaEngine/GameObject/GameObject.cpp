@@ -48,17 +48,40 @@ namespace WhattaEngine
 		m_velocity.SetYPosition(i_velY);
 	}
 	
-	void GameObject::AddForce(const Vector4& i_force)
+	void GameObject::AddForceX(const Vector4& i_force)
 	{
-		m_acceleration += i_force / m_mass;
+		m_acceleration.SetXPosition(m_acceleration.GetXPosition() + i_force.GetXPosition() / m_mass);
+		//m_acceleration.x += i_force.x / m_mass;
 	}
 
-	void GameObject::Update(float i_dt)
+	void GameObject::AddForceY(const Vector4& i_force)
 	{
-		Vector4 dragForce = m_velocity * -(m_drag);
-		AddForce(dragForce);
-		m_velocity += m_acceleration * i_dt;
-		m_position += m_velocity * i_dt;
+		m_acceleration.SetYPosition(m_acceleration.GetYPosition() + i_force.GetYPosition() / m_mass);
+	}
+	
+	void GameObject::UpdateX(float i_dt)
+	{
+		//Point2D drag = { -m_drag * m_velocity.x, -m_drag * m_velocity.y };
+		AddForceX(Vector4(-m_drag * m_velocity.GetXPosition(), -m_drag * m_velocity.GetYPosition(), 0.0f, 0.0f));
+
+		//m_velocity.x += m_acceleration.x * i_dt;
+		m_velocity.SetXPosition(m_velocity.GetXPosition() + m_acceleration.GetXPosition() * i_dt);
+		//m_position.x += m_velocity.x * i_dt;
+		m_position.SetXPosition(m_position.GetXPosition() + m_velocity.GetXPosition() * i_dt);
+
+		ResetAcceleration();
+	}
+
+	void GameObject::UpdateY(float i_dt)
+	{
+		//Point2D drag = { -m_drag * m_velocity.x, -m_drag * m_velocity.y };
+		AddForceY(Vector4(-m_drag * m_velocity.GetXPosition(), -m_drag * m_velocity.GetYPosition(), 0.0f, 0.0f));
+
+		//m_velocity.x += m_acceleration.x * i_dt;
+		m_velocity.SetYPosition(m_velocity.GetYPosition() + m_acceleration.GetYPosition() * i_dt);
+		//m_position.x += m_velocity.x * i_dt;
+		m_position.SetYPosition(m_position.GetYPosition() + m_velocity.GetYPosition() * i_dt);
+
 		ResetAcceleration();
 	}
 	

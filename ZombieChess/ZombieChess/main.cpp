@@ -8,7 +8,6 @@
 #include <conio.h>
 #include <time.h>
 #include <crtdbg.h>
-#include <random>
 
 #include "Math/Matrix4.h"
 #include "GameObject/GameObject.h"
@@ -92,10 +91,6 @@ void TestKeyCallback(unsigned int i_VKeyID, bool bWentDown)
 int WINAPI wWinMain(HINSTANCE i_hInstance, HINSTANCE i_hPrevInstance, LPWSTR i_lpCmdLine, int i_nCmdShow)
 {
 	std::srand(time(nullptr));
-	std::random_device rd;
-	std::mt19937 gen(rd());
-	std::uniform_int_distribution<> distr(-250, 250);
-
 	WhattaEngine::Renderer renderer;
 	
 	const float screenWidth = 1000.0f;
@@ -132,23 +127,12 @@ int WINAPI wWinMain(HINSTANCE i_hInstance, HINSTANCE i_hPrevInstance, LPWSTR i_l
 
 		int hitCount = 0;
 
-		float ballSpeedX = static_cast<float>(distr(gen));
-		float ballSpeedY = static_cast<float>(distr(gen));
-
-		ballObject->SetVelocity(-abs(ballSpeedX), ballSpeedY);
-
 		do
 		{
 			float dt = WhattaEngine::Calc_LastFrameTime_ms();
 			float collTime;
 			// IMPORTANT: We need to let GLib do it's thing. 
 			GLib::Service(bQuit);
-
-			if (!ballSpeedX || !ballSpeedY)
-			{
-				ballSpeedX = static_cast<float>(distr(gen));
-				ballSpeedY = static_cast<float>(distr(gen));
-			}
 
 			if (!bQuit)
 			{
@@ -158,13 +142,14 @@ int WINAPI wWinMain(HINSTANCE i_hInstance, HINSTANCE i_hPrevInstance, LPWSTR i_l
 
 				if (g_isPlayerMovingOnY)
 				{
-					playerObject->AddForce(WhattaEngine::Vector4(0.0f, force * y_direction, 0.0f, 0.0f));
+					playerObject->AddForceY(WhattaEngine::Vector4(0.0f, force * y_direction, 0.0f, 0.0f));
+					playerObject->UpdateY(dt);
 				}
 				if (g_isPlayerMovingOnX)
 				{
-					playerObject->AddForce(WhattaEngine::Vector4(force * x_direction, 0.0f, 0.0f, 0.0f));
+					playerObject->AddForceX(WhattaEngine::Vector4(force * x_direction, 0.0f, 0.0f, 0.0f));
+					playerObject->UpdateX(dt);
 				}
-				playerObject->Update(dt);
 				renderer.RenderSprite(*pGoodGuy, playerObject->GetPosition(), 0.0f, 0.0f);
 				
 				if (pBadGuy)
@@ -175,44 +160,52 @@ int WINAPI wWinMain(HINSTANCE i_hInstance, HINSTANCE i_hPrevInstance, LPWSTR i_l
 
 				if (pBall)
 				{
+					float moveDir = 0.01f;
 					if (WhattaEngine::Collision::SweptAABBCollision(*ballObject, *playerObject, dt, collTime))
 					{
 						hitCount++;
 						if (hitCount >= 3)
 							exit(0);
-						ballSpeedX = static_cast<float>(distr(gen));
-						ballSpeedY = static_cast<float>(distr(gen));
-						ballObject->SetVelocity(-abs(ballSpeedX), ballSpeedY);
 						ballObject->SetPosition(initalXPosition, initalYPosition);
-						ballObject->Update(dt);
 					}
 					else
 					{
-						if (ballObject->GetPosition().GetXPosition() < -(screenWidth / 2))
+						//if (ballObject->GetPosition().GetXPosition() - ballObject->m_BB.m_extents.GetXPosition() ||
+						//	ballObject->GetPosition().GetXPosition() + ballObject->m_BB.m_extents.GetXPosition() >= right)
+						//{
+						//	ballObject->SetVelocity(ballObject->GetVelocity().GetXPosition() * -1, 
+						//		ballObject->GetVelocity().GetYPosition());
+
+						//	if (ballObject->GetPosition().GetXPosition() < left + ballObject->m_BB.m_extents.GetXPosition())
+						//		ballObject->SetPosition(left + ballObject->m_BB.m_extents.GetXPosition(),
+						//			ballObject->GetPosition().GetYPosition());
+						//	else if(ballObject->GetPosition().GetXPosition() > right - ballObject->m_BB.m_extents.GetXPosition())
+						//		ballObject->SetPosition(right - ballObject->m_BB.m_extents.GetXPosition(),
+						//			ballObject->GetPosition().GetYPosition());
+						//}
+
+						if (moveOnX)
 						{
-							ballSpeedX = static_cast<float>(distr(gen));
-							ballSpeedY = static_cast<float>(distr(gen));
-							ballObject->SetVelocity(-abs(ballSpeedX), ballSpeedY);
+							ballObject->SetPosition(ballObject->GetPosition().GetXPosition() - moveDir,
+								ballObject->GetPosition().GetYPosition());
+						}
+						else
+						{
+							ballObject->SetPosition(ballObject->GetPosition().GetXPosition(),
+								ballObject->GetPosition().GetYPosition() - moveDir);
+						}
+						
+						if (abs(ballObject->GetPosition().GetXPosition()) > screenWidth || 
+							abs(ballObject->GetPosition().GetYPosition()) > screenHeight)
+						{
+							if (rand() % 2 == 0)
+								moveOnX = false;
+							else
+								moveOnX = true;
+							initalXPosition = rand() % 1000;
+							initalYPosition = rand() % 760;
 							ballObject->SetPosition(initalXPosition, initalYPosition);
 						}
-						//else if (ballObject->GetPosition().GetXPosition() > (screenWidth) / 2)
-						//{
-						//	ballObject->SetVelocity(-abs(ballSpeedX), ballSpeedY);
-						//	speedFactor++;
-						//}
-						else if (ballObject->GetPosition().GetYPosition() < -(screenHeight) / 2)
-						{
-							if (ballSpeedX > 0.0f)
-								ballSpeedX = -abs(ballSpeedX);
-							ballObject->SetVelocity(ballSpeedX, abs(ballSpeedY));
-						}
-						else if (ballObject->GetPosition().GetYPosition() > (screenHeight) / 2)
-						{
-							if (ballSpeedX > 0.0f)
-								ballSpeedX = -abs(ballSpeedX);
-							ballObject->SetVelocity(ballSpeedX, -abs(ballSpeedY));
-						}
-						ballObject->Update(dt);
 					}
 					renderer.RenderSprite(*pBall, ballObject->GetPosition(), 0.0f, 0.0f);
 				}

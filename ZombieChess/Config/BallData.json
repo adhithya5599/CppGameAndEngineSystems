@@ -1,9 +1,5 @@
 {
     "startPosition" : [350.0, -100.0],
-    "collision_data": {
-        "mass" : 1.0,
-        "drag" : 0.0
-    },
     "render_data" : {
         "sprite" : "..\\data\\Dodegball.dds",
         "height" : 156.0,

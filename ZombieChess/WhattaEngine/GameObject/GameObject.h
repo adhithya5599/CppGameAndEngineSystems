@@ -29,8 +29,10 @@ namespace WhattaEngine
 		void SetPosition(const float i_posX, const float i_posY);
 		void SetVelocity(const float i_velX, const float i_velY);
 
-		void AddForce(const Vector4& i_force);
-		void Update(float i_dt);
+		void AddForceX(const Vector4& i_force);
+		void AddForceY(const Vector4& i_force);
+		void UpdateX(float i_dt);
+		void UpdateY(float i_dt);
 		void ResetAcceleration();
 
 		std::string GetSpriteData();
